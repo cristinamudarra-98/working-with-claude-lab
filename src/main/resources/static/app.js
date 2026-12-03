@@ -14,6 +14,13 @@
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // Theme (TODO-231). Colours live in style.css as CSS variables; this only sets
+  // data-theme on <html>. Dark is the default and the OS setting is ignored (AC-4).
+  var THEME_KEY = 'ops-dashboard.theme';
+  var THEMES = ['light', 'dark'];
+  var DEFAULT_THEME = 'dark';
+  var THEME_ICONS = { light: '☀', dark: '☾' };
+
   // ---------- API client ----------
 
   function createApi(fetchImpl) {
@@ -102,6 +109,16 @@
     return Math.round((parseIso(iso) - parseIso(today)) / 86400000);
   }
 
+  /** A stored theme if it is a known one, otherwise the default (dark). Never asks the OS. */
+  function resolveTheme(stored) {
+    return THEMES.indexOf(stored) === -1 ? DEFAULT_THEME : stored;
+  }
+
+  /** The theme the toggle switches to. */
+  function nextTheme(theme) {
+    return theme === 'dark' ? 'light' : 'dark';
+  }
+
   // ---------- App ----------
 
   function initApp(document, fetchImpl) {
@@ -122,7 +139,8 @@
       chartOnTime: document.getElementById('chart-on-time'),
       chartTickets: document.getElementById('chart-tickets'),
       lateBody: document.getElementById('late-body'),
-      vendors: document.getElementById('vendors-list')
+      vendors: document.getElementById('vendors-list'),
+      themeToggle: document.getElementById('theme-toggle')
     };
 
     var state = {
@@ -136,8 +154,77 @@
       tickets: [],
       vendors: [],
       error: null,
-      vendorsError: null
+      vendorsError: null,
+      theme: DEFAULT_THEME
     };
+
+    // ---------- Theme ----------
+
+    /** localStorage, or null when the browser blocks it. */
+    function storage() {
+      try {
+        var view = document.defaultView;
+        return view && view.localStorage ? view.localStorage : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function readStoredTheme() {
+      try {
+        var store = storage();
+        return store ? store.getItem(THEME_KEY) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function storeTheme(theme) {
+      try {
+        var store = storage();
+        if (store) {
+          store.setItem(THEME_KEY, theme);
+        }
+      } catch (e) {
+        // Not persisted; the theme still applies for this page view.
+      }
+    }
+
+    /** Sets data-theme on <html> and labels the toggle with the theme a click will give. */
+    function applyTheme(theme) {
+      state.theme = resolveTheme(theme);
+      document.documentElement.setAttribute('data-theme', state.theme);
+      var button = els.themeToggle;
+      if (!button) {
+        return;
+      }
+      var target = nextTheme(state.theme);
+      var name = target === 'dark' ? 'Dark theme' : 'Light theme';
+      var icon = button.querySelector('.theme-icon');
+      var label = button.querySelector('.theme-label');
+      if (icon && label) {
+        icon.textContent = THEME_ICONS[target];
+        label.textContent = name;
+      } else {
+        // Markup without the two spans: fall back to plain text rather than break the page.
+        button.textContent = THEME_ICONS[target] + ' ' + name;
+      }
+      button.setAttribute('aria-label', 'Switch to ' + target + ' theme');
+      button.setAttribute('title', 'Switch to ' + target + ' theme');
+    }
+
+    function setTheme(theme) {
+      applyTheme(theme);
+      storeTheme(state.theme);
+    }
+
+    applyTheme(readStoredTheme());
+
+    if (els.themeToggle) {
+      els.themeToggle.addEventListener('click', function () {
+        setTheme(nextTheme(state.theme));
+      });
+    }
 
     function svgEl(name, attrs, text) {
       var el = document.createElementNS(SVG_NS, name);
@@ -359,6 +446,7 @@
       state: state,
       load: load,
       selectPreset: selectPreset,
+      setTheme: setTheme,
       api: api
     };
   }
@@ -372,7 +460,9 @@
     formatMoney: formatMoney,
     barWidths: barWidths,
     applyPreset: applyPreset,
-    daysUntil: daysUntil
+    daysUntil: daysUntil,
+    resolveTheme: resolveTheme,
+    nextTheme: nextTheme
   };
 
   if (typeof module !== 'undefined') {

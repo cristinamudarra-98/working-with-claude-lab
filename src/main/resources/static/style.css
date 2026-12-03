@@ -1,7 +1,68 @@
 /*
- * Marlowe & Finch operations dashboard. Light theme only; colours are hardcoded here.
- * (A theme toggle with CSS variables is ticket TODO-231.)
+ * Marlowe & Finch operations dashboard.
+ *
+ * Two themes, chosen with data-theme on <html> (TODO-231). Every colour is a CSS
+ * variable defined in the two theme blocks below; the rules after them only use var().
+ * Dark is the default (also for :root, so a missing attribute renders dark), and the
+ * OS colour-scheme preference is deliberately ignored.
  */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14110f;
+  --surface: #1f1b18;
+  --text: #ece6dc;
+  --heading: #e8c9a8;
+  --muted: #a39a8f;
+  --field-label: #c4bbb0;
+  --header-border: #3a332c;
+  --card-border: #322b25;
+  --row-border: #2c2621;
+  --input-border: #4a423a;
+  --button-hover: #2a2420;
+  --accent: #c8875a;
+  --accent-hover: #d9996c;
+  --accent-text: #14110f;
+  --preset-active-bg: #3a2e24;
+  --preset-active-border: #c8875a;
+  --error: #fb7185;
+  --bar: #4fb3b8;
+  --bar-warn: #fb923c;
+  --bar-label: #ddd5ca;
+  --bar-value: #a39a8f;
+  --renewal-border: #fb923c;
+  --renewal-bg: #2e2018;
+  --renewal-text: #fdba74;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --text: #1f2a37;
+  --heading: #4a2c19;
+  --muted: #6b7280;
+  --field-label: #4b5563;
+  --header-border: #d9d3c7;
+  --card-border: #e3ddd1;
+  --row-border: #ece7dd;
+  --input-border: #c9c2b4;
+  --button-hover: #f8f6f1;
+  --accent: #4a2c19;
+  --accent-hover: #613a22;
+  --accent-text: #ffffff;
+  --preset-active-bg: #e8dfd2;
+  --preset-active-border: #a98467;
+  --error: #9f1239;
+  --bar: #2f6f73;
+  --bar-warn: #c2410c;
+  --bar-label: #374151;
+  --bar-value: #6b7280;
+  --renewal-border: #c2410c;
+  --renewal-bg: #fff4ec;
+  --renewal-text: #9a3412;
+}
 
 * {
   box-sizing: border-box;
@@ -10,8 +71,8 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: #f3f1ec;
-  color: #1f2a37;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .app {
@@ -29,18 +90,18 @@ body {
   align-items: flex-end;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 2px solid #d9d3c7;
+  border-bottom: 2px solid var(--header-border);
 }
 
 .header h1 {
   margin: 0;
   font-size: 1.6rem;
-  color: #4a2c19;
+  color: var(--heading);
 }
 
 .subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .range-form {
@@ -52,41 +113,41 @@ body {
 
 .range-field {
   font-size: 0.85rem;
-  color: #4b5563;
+  color: var(--field-label);
 }
 
 .range-field input {
   margin-left: 4px;
   padding: 6px 8px;
-  border: 1px solid #c9c2b4;
+  border: 1px solid var(--input-border);
   border-radius: 4px;
-  background: #ffffff;
-  color: #1f2a37;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
 }
 
 button {
   padding: 7px 12px;
-  border: 1px solid #c9c2b4;
+  border: 1px solid var(--input-border);
   border-radius: 4px;
-  background: #ffffff;
-  color: #1f2a37;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
 button:hover {
-  background: #f8f6f1;
+  background: var(--button-hover);
 }
 
 #range-apply {
-  background: #4a2c19;
-  border-color: #4a2c19;
-  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 #range-apply:hover {
-  background: #613a22;
+  background: var(--accent-hover);
 }
 
 .presets {
@@ -96,9 +157,19 @@ button:hover {
 }
 
 .preset.active {
-  background: #e8dfd2;
-  border-color: #a98467;
+  background: var(--preset-active-bg);
+  border-color: var(--preset-active-border);
   font-weight: 600;
+}
+
+.theme-toggle {
+  white-space: nowrap;
+}
+
+.theme-icon {
+  display: inline-block;
+  width: 1.1em;
+  text-align: center;
 }
 
 /* Status line */
@@ -107,11 +178,11 @@ button:hover {
   min-height: 1.4em;
   margin: 12px 0 0;
   font-size: 0.9rem;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .status.error {
-  color: #9f1239;
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -128,15 +199,15 @@ button:hover {
   display: flex;
   flex-direction: column;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
 }
 
 .kpi-value {
   font-size: 2rem;
   font-weight: 700;
-  color: #1f2a37;
+  color: var(--text);
 }
 
 .kpi-label {
@@ -144,7 +215,7 @@ button:hover {
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 /* Charts */
@@ -159,8 +230,8 @@ button:hover {
 .chart {
   margin: 0;
   padding: 16px 20px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
 }
 
@@ -169,7 +240,7 @@ button:hover {
   margin: 0 0 12px;
   font-size: 1rem;
   font-weight: 600;
-  color: #4a2c19;
+  color: var(--heading);
 }
 
 .chart-svg {
@@ -180,19 +251,19 @@ button:hover {
 }
 
 .chart-svg .bar {
-  fill: #2f6f73;
+  fill: var(--bar);
 }
 
 .chart-svg .bar.warn {
-  fill: #c2410c;
+  fill: var(--bar-warn);
 }
 
 .chart-svg .bar-label {
-  fill: #374151;
+  fill: var(--bar-label);
 }
 
 .chart-svg .bar-value {
-  fill: #6b7280;
+  fill: var(--bar-value);
   font-size: 12px;
 }
 
@@ -201,8 +272,8 @@ button:hover {
 .panel {
   padding: 16px 20px;
   margin-bottom: 24px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
   border-radius: 8px;
 }
 
@@ -216,14 +287,14 @@ button:hover {
 .late-table td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid #ece7dd;
+  border-bottom: 1px solid var(--row-border);
 }
 
 .late-table th {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .late-table .num {
@@ -231,7 +302,7 @@ button:hover {
 }
 
 .late-table tr.empty td {
-  color: #6b7280;
+  color: var(--muted);
   font-style: italic;
 }
 
@@ -246,13 +317,13 @@ button:hover {
   grid-template-columns: 1fr;
   gap: 2px;
   padding: 10px 12px;
-  border-left: 4px solid #e3ddd1;
-  border-bottom: 1px solid #ece7dd;
+  border-left: 4px solid var(--card-border);
+  border-bottom: 1px solid var(--row-border);
 }
 
 .vendor.renewal-due {
-  border-left-color: #c2410c;
-  background: #fff4ec;
+  border-left-color: var(--renewal-border);
+  background: var(--renewal-bg);
 }
 
 .vendor-name {
@@ -262,10 +333,10 @@ button:hover {
 .vendor-meta,
 .vendor-end {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .vendor.renewal-due .vendor-end {
-  color: #9a3412;
+  color: var(--renewal-text);
   font-weight: 600;
 }

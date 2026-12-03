@@ -26,7 +26,7 @@ Copy this file to `.claude/skills/release-check/SKILL.md` and invoke it with
 
 ## Constraints
 
-- Baseline: **Java 25**, **Jest 45**.
+- Baseline: **Java 25**, **Jest 59**.
 - A count BELOW the baseline is a **FAIL**, even if every test that ran passed.
   Fewer tests means something was deleted or skipped; find out what before
   reporting.
@@ -41,7 +41,7 @@ Copy this file to `.claude/skills/release-check/SKILL.md` and invoke it with
 ```
 Release check
   Java:  <n> run, <f> failures, <e> errors   (baseline 25)  PASS|FAIL
-  Jest:  <n> passed, <t> total               (baseline 45)  PASS|FAIL
+  Jest:  <n> passed, <t> total               (baseline 59)  PASS|FAIL
   Verdict: READY | NOT READY
   Notes: <one line per problem, or "none">
 ```
